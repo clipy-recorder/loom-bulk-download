@@ -169,8 +169,9 @@ test('the command works end to end, also through the link npm makes', async (t) 
   const dir = await temp();
   const link = join(dir, 'loom-bulk-download');
   await symlink(fileURLToPath(new URL('../src/cli.js', import.meta.url)), link);
+  let extra = {};
   const cli = (...args) =>
-    new Promise((ok) => execFile(process.execPath, [link, ...args], { cwd: dir, env: { ...process.env, ...env, LOOM_BULK_DOWNLOAD_SERVER: fake.server, LOOM_BULK_DOWNLOAD_PAUSE: '0' } }, (error, out, err) => ok({ code: error?.code ?? 0, out, err })));
+    new Promise((ok) => execFile(process.execPath, [link, ...args], { cwd: dir, env: { ...process.env, ...env, LOOM_BULK_DOWNLOAD_SERVER: fake.server, LOOM_BULK_DOWNLOAD_PAUSE: '0', ...extra } }, (error, out, err) => ok({ code: error?.code ?? 0, out, err })));
   const listed = await cli('list');
   assert.match(listed.out, /2026-11-30\s+01:00\s+Recording 0/);
   assert.match(listed.err, /3 recordings on site0\. Nothing was downloaded/);
@@ -179,6 +180,10 @@ test('the command works end to end, also through the link npm makes', async (t) 
   assert.match((await cli('--since', 'yesterdayish')).err, /not a date/);
   assert.match((await cli('--nope')).err, /Unknown option/);
   assert.match((await cli('--help')).out, /Bulk download your own Loom videos/);
+  extra = { LOOM_BULK_DOWNLOAD_SERVER: 'http://localhost:9/v2/mcp', ATLASSIAN_API_TOKEN: '', LOOM_BULK_DOWNLOAD_AUTH: join(dir, 'auth.json') };
+  const offline = await cli('list');
+  assert.match(offline.err, /Atlassian could not be reached/);
+  assert.doesNotMatch(offline.err, /    at /);
 });
 
 test('chooses a site only when it is clear which one', () => {

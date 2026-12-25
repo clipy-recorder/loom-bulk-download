@@ -96,6 +96,7 @@ async function main(argv) {
 
 main(process.argv.slice(2)).catch((error) => {
   if (error.name === 'AbortError') return;
+  if (error instanceof TypeError && error.message === 'fetch failed') error = new LoomError(`Atlassian could not be reached (${error.cause?.code ?? 'no connection'}). Check the internet connection, and whether your network allows mcp.atlassian.com.`);
   const expected = error instanceof LoomError || String(error.code).startsWith('ERR_PARSE_ARGS');
   console.error(`\n${expected ? error.message : (error.stack ?? error)}`);
   process.exitCode = 1;
