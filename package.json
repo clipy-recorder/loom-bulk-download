@@ -1,0 +1,15 @@
+{
+  "name": "loom-bulk-download",
+  "version": "0.1.0",
+  "description": "Bulk download your own Loom videos and transcripts, through Atlassian's official Loom tools.",
+  "type": "module",
+  "bin": { "loom-bulk-download": "src/cli.js" },
+  "files": ["src", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["loom", "loom-downloader", "bulk-download", "export", "transcript", "backup", "cli"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/clipy-recorder/loom-bulk-download.git" },
+  "homepage": "https://github.com/clipy-recorder/loom-bulk-download#readme",
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.3" }
+}
